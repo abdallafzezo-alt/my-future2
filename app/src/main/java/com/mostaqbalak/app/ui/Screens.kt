@@ -1,7 +1,6 @@
 package com.mostaqbalak.app.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -21,9 +20,9 @@ import androidx.compose.ui.unit.sp
 import com.mostaqbalak.app.data.SentenceEntity
 import com.mostaqbalak.app.data.VolumeMeta
 
-// ═════════════════════════════════════════════════════════════════════════
+// ─────────────────────────────────────────────────────────────────────────
 // Bottom Navigation Bar
-// ═════════════════════════════════════════════════════════════════════════
+// ─────────────────────────────────────────────────────────────────────────
 
 @Composable
 fun BottomNavBar(
@@ -36,8 +35,8 @@ fun BottomNavBar(
         Triple(AndroidNavTab.SETTINGS, "⚙️", ui.tabSettings),
         Triple(AndroidNavTab.PRACTICE, "✨", ui.tabPractice),
         Triple(AndroidNavTab.COURSE,  "🎓", ui.tabCourse),
-        Triple(AndroidNavTab.LESSON,   "📖", ui.tabLesson),
-        Triple(AndroidNavTab.HOME,     "🏠", ui.tabHome),
+        Triple(AndroidNavTab.LESSON,  "📖", ui.tabLesson),
+        Triple(AndroidNavTab.HOME,    "🏠", ui.tabHome),
     )
 
     Surface(
@@ -86,9 +85,9 @@ fun BottomNavBar(
     }
 }
 
-// ═════════════════════════════════════════════════════════════════════════
-// Curriculum Screen
-// ═════════════════════════════════════════════════════════════════════════
+// ─────────────────────────────────────────────────────────────────────────
+// Curriculum Screen — عرض المنهاج كاملاً
+// ─────────────────────────────────────────────────────────────────────────
 
 @Composable
 fun CurriculumScreen(
@@ -100,6 +99,7 @@ fun CurriculumScreen(
     ui: UiStrings,
     onSelectSentence: (Int) -> Unit
 ) {
+    // تجميع الجمل حسب المجلد
     val grouped = remember(sentences) {
         sentences.groupBy { it.volume }.toSortedMap()
     }
@@ -110,6 +110,7 @@ fun CurriculumScreen(
             .background(Color(0xFF0D0D1A))
             .padding(16.dp)
     ) {
+        // العنوان
         Text(
             text = ui.curriculumTitle,
             fontSize = 24.sp,
@@ -132,6 +133,7 @@ fun CurriculumScreen(
                 val volTitle = meta?.titles?.get(nativeLang) ?: "${ui.volumeLabel} $volId"
 
                 item {
+                    // عنوان المجلد
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.padding(vertical = 4.dp)
@@ -140,7 +142,6 @@ fun CurriculumScreen(
                             modifier = Modifier
                                 .size(36.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                               (RoundedCornerShape(10.dp))
                                 .background(Color(0xFF6C63FF).copy(alpha = 0.2f)),
                             contentAlignment = Alignment.Center
                         ) {
@@ -183,7 +184,9 @@ fun CurriculumScreen(
                             else Color(0xFF1A1A2E)
                         ),
                         border = if (isCurrent) {
-                            border(1.dp, Color(0xFF6C63FF))
+                            androidx.compose.foundation.BorderStroke(
+                                1.dp, Color(0xFF6C63FF)
+                            )
                         } else null
                     ) {
                         Row(
@@ -192,6 +195,7 @@ fun CurriculumScreen(
                                 .padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            // رقم الجملة
                             Box(
                                 modifier = Modifier
                                     .size(32.dp)
@@ -245,13 +249,15 @@ fun CurriculumScreen(
     }
 }
 
-// ═════════════════════════════════════════════════════════════════════════
-// Practice Screen
-// ═════════════════════════════════════════════════════════════════════════
+// ─────────────────────────────────────────────────────────────────────────
+// Practice Screen — التدريب
+// ─────────────────────────────────────────────────────────────────────────
 
 @Composable
 fun PracticeScreen(
     sentences: List<SentenceEntity>,
+    translations: Map<Int, String>,
+    nativeLang: String,
     xp: Int,
     totalCompleted: Int,
     ui: UiStrings,
@@ -267,6 +273,7 @@ fun PracticeScreen(
     ) {
         Spacer(Modifier.height(24.dp))
 
+        // أيقونة كبيرة
         Box(
             modifier = Modifier
                 .size(100.dp)
@@ -295,7 +302,10 @@ fun PracticeScreen(
 
         Spacer(Modifier.height(32.dp))
 
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        // إحصائيات سريعة
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
             StatCard(label = ui.xpLabel, value = "$xp", color = Color(0xFFFFD700))
             StatCard(label = ui.completedLabel, value = "$totalCompleted", color = Color(0xFF00E676))
             StatCard(label = ui.sentencesCountLabel, value = "${sentences.size}", color = Color(0xFF6C63FF))
@@ -303,13 +313,16 @@ fun PracticeScreen(
 
         Spacer(Modifier.height(40.dp))
 
+        // زر البدء
         Button(
             onClick = onStartQuiz,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6C63FF))
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF6C63FF)
+            )
         ) {
             Text(
                 text = ui.startQuizLabel,
@@ -327,7 +340,9 @@ fun PracticeScreen(
                 .fillMaxWidth()
                 .height(48.dp),
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF8888AA))
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = Color(0xFF8888AA)
+            )
         ) {
             Text(ui.backLabel, fontSize = 15.sp)
         }
@@ -345,16 +360,26 @@ private fun StatCard(label: String, value: String, color: Color) {
             modifier = Modifier.padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(value, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = color)
+            Text(
+                text = value,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color = color
+            )
             Spacer(Modifier.height(4.dp))
-            Text(label, fontSize = 11.sp, color = Color(0xFF8888AA), textAlign = TextAlign.Center)
+            Text(
+                text = label,
+                fontSize = 11.sp,
+                color = Color(0xFF8888AA),
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
 
-// ═════════════════════════════════════════════════════════════════════════
-// Settings Screen
-// ═════════════════════════════════════════════════════════════════════════
+// ─────────────────────────────────────────────────────────────────────────
+// Settings Screen — الإعدادات
+// ─────────────────────────────────────────────────────────────────────────
 
 @Composable
 fun SettingsScreen(
@@ -383,13 +408,8 @@ fun SettingsScreen(
             modifier = Modifier.padding(bottom = 24.dp)
         )
 
-        Text(
-            text = ui.languageSectionLabel,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = Color(0xFF6C63FF),
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
+        // ── قسم اللغة ────────────────────────────────────────────────
+        SettingsSectionTitle(ui.languageSectionLabel)
 
         Card(
             shape = RoundedCornerShape(14.dp),
@@ -408,7 +428,10 @@ fun SettingsScreen(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(if (isSelected) Color(0xFF6C63FF) else Color(0xFF2A2A4A))
+                            .background(
+                                if (isSelected) Color(0xFF6C63FF)
+                                else Color(0xFF2A2A4A)
+                            )
                             .clickable { onSelectLanguage(code) }
                             .padding(vertical = 12.dp),
                         contentAlignment = Alignment.Center
@@ -426,13 +449,8 @@ fun SettingsScreen(
 
         Spacer(Modifier.height(20.dp))
 
-        Text(
-            text = ui.soundSectionLabel,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = Color(0xFF6C63FF),
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
+        // ── قسم الصوت ────────────────────────────────────────────────
+        SettingsSectionTitle(ui.soundSectionLabel)
 
         Card(
             shape = RoundedCornerShape(14.dp),
@@ -462,11 +480,24 @@ fun SettingsScreen(
                 .fillMaxWidth()
                 .height(48.dp),
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFF8888AA))
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = Color(0xFF8888AA)
+            )
         ) {
             Text(ui.backLabel, fontSize = 15.sp)
         }
     }
+}
+
+@Composable
+private fun SettingsSectionTitle(text: String) {
+    Text(
+        text = text,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = Color(0xFF6C63FF),
+        modifier = Modifier.padding(bottom = 8.dp)
+    )
 }
 
 @Composable
@@ -483,7 +514,11 @@ private fun SettingsToggleRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = label, fontSize = 15.sp, color = Color.White)
+        Text(
+            text = label,
+            fontSize = 15.sp,
+            color = Color.White
+        )
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
