@@ -1,0 +1,29 @@
+data class UiStrings(
+    // الحقول الموجودة عندك حالياً...
+    val autoAdvance: String,
+    val correctPrefix: String,
+    val splashSubtitle: String,
+    
+    // ═══ أضف هذه الحقول الجديدة ═══
+    val tabHome: String,
+    val tabLesson: String,
+    val tabCourse: String,
+    val tabPractice: String,
+    val tabSettings: String,
+    val curriculumTitle: String,
+    val volumeLabel: String,
+    val sentencesCountLabel: String,
+    val practiceTitle: String,
+    val practiceSubtitle: String,
+    val xpLabel: String,
+    val completedLabel: String,
+    val startQuizLabel: String,
+    val backLabel: String,
+    val settingsTitle: String,
+    val languageSectionLabel: String,
+    val soundSectionLabel: String,
+    val langArabic: String,
+    val langEnglish: String,
+    val startupSoundLabel: String,
+    val sfxLabel: String,
+)
