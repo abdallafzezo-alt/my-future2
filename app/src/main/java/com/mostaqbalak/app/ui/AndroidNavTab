@@ -1,0 +1,3 @@
+enum class AndroidNavTab {
+    HOME, LESSON, COURSE, PRACTICE, SETTINGS
+}
