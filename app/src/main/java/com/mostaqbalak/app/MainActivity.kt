@@ -1,293 +1,531 @@
-package com.mostaqbalak.app
+package com.mostaqbalak.app.ui
 
-import android.os.Bundle
-import android.speech.tts.TextToSpeech
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import com.mostaqbalak.app.assistant.AssistantEvent
-import com.mostaqbalak.app.assistant.LocalRuleAssistant
-import com.mostaqbalak.app.audio.SoundEffectsEngine
-import com.mostaqbalak.app.data.AndroidQuizMode
-import com.mostaqbalak.app.data.AssetCurriculumLoader
-import com.mostaqbalak.app.data.QuizEngine
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mostaqbalak.app.data.SentenceEntity
 import com.mostaqbalak.app.data.VolumeMeta
-import com.mostaqbalak.app.ui.AndroidNavTab
-import com.mostaqbalak.app.ui.LessonScreen
-import com.mostaqbalak.app.ui.OrbState
-import com.mostaqbalak.app.ui.SplashScreen
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
-import java.util.Locale
 
-class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
-    private var tts: TextToSpeech? = null
-    private var ttsReady = false
+// ─────────────────────────────────────────────────────────────────────────
+// Bottom Navigation Bar
+// ─────────────────────────────────────────────────────────────────────────
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        tts = TextToSpeech(this, this)
+@Composable
+fun BottomNavBar(
+    activeTab: AndroidNavTab,
+    ui: UiStrings,
+    onTabSelected: (AndroidNavTab) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val tabs = listOf(
+        Triple(AndroidNavTab.SETTINGS, "⚙️", ui.tabSettings),
+        Triple(AndroidNavTab.PRACTICE, "✨", ui.tabPractice),
+        Triple(AndroidNavTab.COURSE,  "🎓", ui.tabCourse),
+        Triple(AndroidNavTab.LESSON,  "📖", ui.tabLesson),
+        Triple(AndroidNavTab.HOME,    "🏠", ui.tabHome),
+    )
 
-        setContent {
-            var showSplash by remember { mutableStateOf(true) }
-            var currentId by remember { mutableIntStateOf(1) }
-            var totalCompleted by remember { mutableIntStateOf(0) }
-            var xp by remember { mutableIntStateOf(0) }
-            var nativeLang by remember { mutableStateOf("ar") }
-            var startupSoundEnabled by remember { mutableStateOf(true) }
-            var sfxEnabled by remember { mutableStateOf(true) }
-
-            var orbState by remember { mutableStateOf(OrbState.IDLE) }
-            var quizOpen by remember { mutableStateOf(false) }
-            var previousQuizMode by remember { mutableStateOf<AndroidQuizMode?>(null) }
-            var activeQuizMode by remember { mutableStateOf(AndroidQuizMode.MULTIPLE_CHOICE) }
-            var activeTab by remember { mutableStateOf(AndroidNavTab.LESSON) }
-
-            var selectedWords by remember { mutableStateOf<List<Int>>(emptyList()) }
-            var quizFeedback by remember { mutableStateOf<Boolean?>(null) }
-            var quizFeedbackText by remember { mutableStateOf("") }
-
-            var sentences by remember {
-                mutableStateOf(
-                    listOf(
-                        SentenceEntity(
-                            id = 1,
-                            volume = 1,
-                            categoryEn = "Greetings & Introductions",
-                            english = "Hello, how are you today?",
-                            arabicReference = "مرحباً، كيف حالك اليوم؟"
-                        )
+    Surface(
+        color = Color(0xFF1A1A2E),
+        tonalElevation = 8.dp,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            tabs.forEach { (tab, icon, label) ->
+                val isActive = tab == activeTab
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { onTabSelected(tab) }
+                        .padding(horizontal = 14.dp, vertical = 6.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (isActive) Color(0xFF6C63FF).copy(alpha = 0.25f)
+                                else Color.Transparent
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(icon, fontSize = 20.sp)
+                    }
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = label,
+                        fontSize = 11.sp,
+                        color = if (isActive) Color(0xFF6C63FF) else Color(0xFF8888AA),
+                        fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal
                     )
-                )
-            }
-            var volumes by remember { mutableStateOf<Map<Int, VolumeMeta>>(emptyMap()) }
-            var translations by remember { mutableStateOf<Map<Int, String>>(emptyMap()) }
-
-            LaunchedEffect(Unit) {
-                val (loadedVolumes, loadedSentences) = withContext(Dispatchers.IO) {
-                    val v = AssetCurriculumLoader.loadVolumes(applicationContext)
-                    val s = AssetCurriculumLoader.loadSentences(applicationContext, v)
-                    v to s
-                }
-                volumes = loadedVolumes
-                if (loadedSentences.isNotEmpty()) {
-                    sentences = loadedSentences
                 }
             }
+        }
+    }
+}
 
-            LaunchedEffect(nativeLang) {
-                translations = withContext(Dispatchers.IO) {
-                    AssetCurriculumLoader.loadTranslations(applicationContext, nativeLang)
-                }
-            }
+// ─────────────────────────────────────────────────────────────────────────
+// Curriculum Screen — عرض المنهاج كاملاً
+// ─────────────────────────────────────────────────────────────────────────
 
-            val ui = remember(nativeLang) { QuizEngine.getUiStrings(nativeLang) }
-            val currentSentence = remember(currentId, sentences) {
-                sentences.getOrNull(currentId - 1) ?: sentences.first()
-            }
-            val categoryLabel = remember(currentSentence, volumes, nativeLang) {
-                val meta = volumes[currentSentence.volume]
-                meta?.titles?.get(nativeLang) ?: currentSentence.categoryEn
-            }
-            val nativeText = remember(currentSentence, translations, nativeLang) {
-                translations[currentSentence.id]
-                    ?: if (nativeLang == "en") currentSentence.english else currentSentence.arabicReference
-            }
+@Composable
+fun CurriculumScreen(
+    volumes: Map<Int, VolumeMeta>,
+    sentences: List<SentenceEntity>,
+    translations: Map<Int, String>,
+    nativeLang: String,
+    currentSentenceId: Int,
+    ui: UiStrings,
+    onSelectSentence: (Int) -> Unit
+) {
+    // تجميع الجمل حسب المجلد
+    val grouped = remember(sentences) {
+        sentences.groupBy { it.volume }.toSortedMap()
+    }
 
-            val generatedQuiz = remember(currentSentence, activeQuizMode, translations, nativeLang) {
-                QuizEngine.buildQuiz(
-                    mode = activeQuizMode,
-                    target = currentSentence,
-                    allSentences = sentences,
-                    translations = translations,
-                    lang = nativeLang
-                )
-            }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF0D0D1A))
+            .padding(16.dp)
+    ) {
+        // العنوان
+        Text(
+            text = ui.curriculumTitle,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.White,
+            modifier = Modifier.padding(bottom = 4.dp)
+        )
+        Text(
+            text = "${sentences.size} ${ui.sentencesCountLabel}",
+            fontSize = 13.sp,
+            color = Color(0xFF8888AA),
+            modifier = Modifier.padding(bottom = 16.dp)
+        )
 
-            var assistantText by remember(nativeLang) {
-                mutableStateOf(LocalRuleAssistant.nextMessage(nativeLang, AssistantEvent.WELCOME))
-            }
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            grouped.forEach { (volId, volSentences) ->
+                val meta = volumes[volId]
+                val volTitle = meta?.titles?.get(nativeLang) ?: "${ui.volumeLabel} $volId"
 
-            // Auto-advance to the next sentence after a celebratory pause on correct answer
-            LaunchedEffect(quizFeedback, currentId) {
-                if (quizFeedback == true) {
-                    delay(1500)
-                    previousQuizMode = activeQuizMode
-                    val nextId = (currentId % sentences.size.coerceAtLeast(1)) + 1
-                    currentId = nextId
-                    activeQuizMode = QuizEngine.pickAutoMode(nextId, xp, totalCompleted, previousQuizMode)
-                    selectedWords = emptyList()
-                    quizFeedback = null
-                    quizFeedbackText = ""
-                    orbState = OrbState.THINKING
-                    assistantText = LocalRuleAssistant.nextMessage(nativeLang, AssistantEvent.MOTIVATE)
-                }
-            }
-
-            fun openAutoQuiz() {
-                val autoMode = QuizEngine.pickAutoMode(currentSentence.id, xp, totalCompleted, previousQuizMode)
-                activeQuizMode = autoMode
-                selectedWords = emptyList()
-                quizFeedback = null
-                quizFeedbackText = ""
-                quizOpen = true
-                orbState = OrbState.THINKING
-                SoundEffectsEngine.playTap()
-            }
-
-            fun handleQuizEvaluation(isCorrect: Boolean) {
-                if (isCorrect) {
-                    totalCompleted += 1
-                    xp += 25
-                    orbState = OrbState.CELEBRATION
-                    SoundEffectsEngine.playCorrect()
-                    assistantText = LocalRuleAssistant.nextMessage(nativeLang, AssistantEvent.CORRECT)
-                    quizFeedback = true
-                    quizFeedbackText = "+25 XP · ${ui.autoAdvance}"
-                } else {
-                    orbState = OrbState.ERROR
-                    SoundEffectsEngine.playIncorrect()
-                    assistantText = LocalRuleAssistant.nextMessage(nativeLang, AssistantEvent.INCORRECT)
-                    quizFeedback = false
-                    quizFeedbackText = "${ui.correctPrefix} ${generatedQuiz.expectedAnswer}"
-                }
-            }
-
-            LessonScreen(
-                sentence = currentSentence,
-                nativeLang = nativeLang,
-                ui = ui,
-                categoryLabel = categoryLabel,
-                totalCompleted = totalCompleted,
-                xp = xp,
-                orbState = orbState,
-                assistantBanner = assistantText,
-                quizOpen = quizOpen,
-                generatedQuiz = generatedQuiz,
-                selectedWords = selectedWords,
-                quizFeedback = quizFeedback,
-                quizFeedbackText = quizFeedbackText,
-                nativeTranslation = nativeText,
-                activeTab = activeTab,
-                startupSoundEnabled = startupSoundEnabled,
-                sfxEnabled = sfxEnabled,
-                onSelectTab = { tab ->
-                    activeTab = tab
-                    SoundEffectsEngine.playTap()
-                    if (tab == AndroidNavTab.PRACTICE) {
-                        openAutoQuiz()
-                    } else if (tab == AndroidNavTab.LESSON) {
-                        quizOpen = false
+                item {
+                    // عنوان المجلد
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(vertical = 4.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(Color(0xFF6C63FF).copy(alpha = 0.2f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = volId.toString(),
+                                color = Color(0xFF6C63FF),
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp
+                            )
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Column {
+                            Text(
+                                text = volTitle,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White
+                            )
+                            Text(
+                                text = "${volSentences.size} ${ui.sentencesCountLabel}",
+                                fontSize = 12.sp,
+                                color = Color(0xFF666688)
+                            )
+                        }
                     }
-                },
-                onSelectLanguage = { lang ->
-                    nativeLang = lang
-                    SoundEffectsEngine.playTap()
-                },
-                onToggleStartupSound = { enabled ->
-                    startupSoundEnabled = enabled
-                    SoundEffectsEngine.startupSoundEnabled = enabled
-                },
-                onToggleSfx = { enabled ->
-                    sfxEnabled = enabled
-                    SoundEffectsEngine.sfxEnabled = enabled
-                },
-                onPlayAudio = {
-                    orbState = OrbState.SPEAKING
-                    speakEnglish(currentSentence.english, rate = 1.0f)
-                },
-                onPlaySlowAudio = {
-                    orbState = OrbState.SPEAKING
-                    speakEnglish(currentSentence.english, rate = 0.72f)
-                },
-                onToggleQuiz = {
-                    if (quizOpen) {
-                        quizOpen = false
-                        quizFeedback = null
-                        orbState = OrbState.IDLE
-                    } else {
-                        openAutoQuiz()
-                    }
-                },
-                onSelectQuizOption = { isCorrect, _ ->
-                    handleQuizEvaluation(isCorrect)
-                },
-                onToggleWordIndex = { idx ->
-                    if (idx !in selectedWords) {
-                        selectedWords = selectedWords + idx
-                        SoundEffectsEngine.playTap()
-                    }
-                },
-                onClearWords = {
-                    selectedWords = emptyList()
-                    quizFeedback = null
-                },
-                onCheckArrangedWords = {
-                    val userSentence = selectedWords.joinToString(" ") { idx ->
-                        generatedQuiz.shuffledWords.getOrElse(idx) { "" }
-                    }.trim()
-                    val clean = { s: String -> s.lowercase().replace(Regex("[^a-z0-9\\s]"), "").trim() }
-                    handleQuizEvaluation(clean(userSentence) == clean(generatedQuiz.expectedAnswer))
-                },
-                onNextSentence = {
-                    previousQuizMode = activeQuizMode
-                    val nextId = (currentId % sentences.size.coerceAtLeast(1)) + 1
-                    currentId = nextId
-                    activeQuizMode = QuizEngine.pickAutoMode(nextId, xp, totalCompleted, previousQuizMode)
-                    selectedWords = emptyList()
-                    quizFeedback = null
-                    quizFeedbackText = ""
-                    orbState = OrbState.IDLE
-                    assistantText = LocalRuleAssistant.nextMessage(nativeLang, AssistantEvent.MOTIVATE)
-                },
-                onOpenAssistant = {
-                    assistantText = LocalRuleAssistant.nextMessage(nativeLang, AssistantEvent.MOTIVATE)
-                    orbState = OrbState.SPEAKING
-                    SoundEffectsEngine.playTap()
                 }
+
+                items(volSentences, key = { it.id }) { sentence ->
+                    val isCurrent = sentence.id == currentSentenceId
+                    val nativeText = translations[sentence.id]
+                        ?: if (nativeLang == "en") sentence.english else sentence.arabicReference
+
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onSelectSentence(sentence.id) },
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isCurrent) Color(0xFF6C63FF).copy(alpha = 0.15f)
+                            else Color(0xFF1A1A2E)
+                        ),
+                        border = if (isCurrent) {
+                            androidx.compose.foundation.BorderStroke(
+                                1.dp, Color(0xFF6C63FF)
+                            )
+                        } else null
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            // رقم الجملة
+                            Box(
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (isCurrent) Color(0xFF6C63FF)
+                                        else Color(0xFF2A2A4A)
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = sentence.id.toString(),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                            }
+
+                            Spacer(Modifier.width(12.dp))
+
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = sentence.english,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = Color.White,
+                                    maxLines = 1
+                                )
+                                Spacer(Modifier.height(3.dp))
+                                Text(
+                                    text = nativeText,
+                                    fontSize = 12.sp,
+                                    color = Color(0xFFAAAAAA),
+                                    maxLines = 1
+                                )
+                            }
+
+                            if (isCurrent) {
+                                Text(
+                                    text = "✓",
+                                    color = Color(0xFF00E676),
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Practice Screen — التدريب
+// ─────────────────────────────────────────────────────────────────────────
+
+@Composable
+fun PracticeScreen(
+    sentences: List<SentenceEntity>,
+    translations: Map<Int, String>,
+    nativeLang: String,
+    xp: Int,
+    totalCompleted: Int,
+    ui: UiStrings,
+    onStartQuiz: () -> Unit,
+    onBack: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF0D0D1A))
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(Modifier.height(24.dp))
+
+        // أيقونة كبيرة
+        Box(
+            modifier = Modifier
+                .size(100.dp)
+                .clip(CircleShape)
+                .background(Color(0xFF6C63FF).copy(alpha = 0.15f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("✨", fontSize = 48.sp)
+        }
+
+        Spacer(Modifier.height(20.dp))
+
+        Text(
+            text = ui.practiceTitle,
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.White
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = ui.practiceSubtitle,
+            fontSize = 14.sp,
+            color = Color(0xFF8888AA),
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(Modifier.height(32.dp))
+
+        // إحصائيات سريعة
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            StatCard(label = ui.xpLabel, value = "$xp", color = Color(0xFFFFD700))
+            StatCard(label = ui.completedLabel, value = "$totalCompleted", color = Color(0xFF00E676))
+            StatCard(label = ui.sentencesCountLabel, value = "${sentences.size}", color = Color(0xFF6C63FF))
+        }
+
+        Spacer(Modifier.height(40.dp))
+
+        // زر البدء
+        Button(
+            onClick = onStartQuiz,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF6C63FF)
             )
+        ) {
+            Text(
+                text = ui.startQuizLabel,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            )
+        }
 
-            AnimatedVisibility(
-                visible = showSplash,
-                enter = fadeIn(),
-                exit = fadeOut()
+        Spacer(Modifier.height(12.dp))
+
+        OutlinedButton(
+            onClick = onBack,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = Color(0xFF8888AA)
+            )
+        ) {
+            Text(ui.backLabel, fontSize = 15.sp)
+        }
+    }
+}
+
+@Composable
+private fun StatCard(label: String, value: String, color: Color) {
+    Card(
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A2E)),
+        modifier = Modifier.width(100.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = value,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color = color
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = label,
+                fontSize = 11.sp,
+                color = Color(0xFF8888AA),
+                textAlign = TextAlign.Center
+            )
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Settings Screen — الإعدادات
+// ─────────────────────────────────────────────────────────────────────────
+
+@Composable
+fun SettingsScreen(
+    nativeLang: String,
+    startupSoundEnabled: Boolean,
+    sfxEnabled: Boolean,
+    ui: UiStrings,
+    onSelectLanguage: (String) -> Unit,
+    onToggleStartupSound: (Boolean) -> Unit,
+    onToggleSfx: (Boolean) -> Unit,
+    onBack: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF0D0D1A))
+            .padding(16.dp)
+    ) {
+        Spacer(Modifier.height(8.dp))
+
+        Text(
+            text = ui.settingsTitle,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.White,
+            modifier = Modifier.padding(bottom = 24.dp)
+        )
+
+        // ── قسم اللغة ────────────────────────────────────────────────
+        SettingsSectionTitle(ui.languageSectionLabel)
+
+        Card(
+            shape = RoundedCornerShape(14.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A2E)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                SplashScreen(
-                    localizedSubtitle = ui.splashSubtitle,
-                    startupSoundEnabled = startupSoundEnabled,
-                    onSplashFinished = { showSplash = false }
+                listOf("ar" to ui.langArabic, "en" to ui.langEnglish).forEach { (code, label) ->
+                    val isSelected = nativeLang == code
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(
+                                if (isSelected) Color(0xFF6C63FF)
+                                else Color(0xFF2A2A4A)
+                            )
+                            .clickable { onSelectLanguage(code) }
+                            .padding(vertical = 12.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = label,
+                            color = if (isSelected) Color.White else Color(0xFFAAAAAA),
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            fontSize = 15.sp
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(20.dp))
+
+        // ── قسم الصوت ────────────────────────────────────────────────
+        SettingsSectionTitle(ui.soundSectionLabel)
+
+        Card(
+            shape = RoundedCornerShape(14.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF1A1A2E)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column {
+                SettingsToggleRow(
+                    label = ui.startupSoundLabel,
+                    checked = startupSoundEnabled,
+                    onCheckedChange = onToggleStartupSound
+                )
+                HorizontalDivider(color = Color(0xFF2A2A4A))
+                SettingsToggleRow(
+                    label = ui.sfxLabel,
+                    checked = sfxEnabled,
+                    onCheckedChange = onToggleSfx
                 )
             }
         }
-    }
 
-    override fun onInit(status: Int) {
-        if (status == TextToSpeech.SUCCESS) {
-            tts?.language = Locale.US
-            ttsReady = true
+        Spacer(Modifier.height(24.dp))
+
+        OutlinedButton(
+            onClick = onBack,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = Color(0xFF8888AA)
+            )
+        ) {
+            Text(ui.backLabel, fontSize = 15.sp)
         }
     }
+}
 
-    private fun speakEnglish(text: String, rate: Float = 1.0f) {
-        if (ttsReady) {
-            tts?.setSpeechRate(rate)
-            tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "sentence_tts")
-        }
-    }
+@Composable
+private fun SettingsSectionTitle(text: String) {
+    Text(
+        text = text,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = Color(0xFF6C63FF),
+        modifier = Modifier.padding(bottom = 8.dp)
+    )
+}
 
-    override fun onDestroy() {
-        tts?.stop()
-        tts?.shutdown()
-        super.onDestroy()
+@Composable
+private fun SettingsToggleRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) }
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            fontSize = 15.sp,
+            color = Color.White
+        )
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = Color(0xFF6C63FF),
+                uncheckedTrackColor = Color(0xFF2A2A4A)
+            )
+        )
     }
 }
