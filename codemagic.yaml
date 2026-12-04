@@ -1,8 +1,8 @@
 
 
 workflows:
-  android-debug:
-    name:   mostaqbalak-android:
+  mostaqbalak-android:
+    name: Mostaqbalak Android
     max_build_duration: 30
     instance_type: mac_mini_m2
     environment:
