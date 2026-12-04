@@ -1,0 +1,192 @@
+[
+  {
+    "id": 1,
+    "titleEn": "Greetings & Introductions",
+    "titleAr": "التحيات والتعارف",
+    "titles": {
+      "en": "Greetings & Introductions",
+      "ar": "التحيات والتعارف",
+      "de": "Begrüßungen & Vorstellung",
+      "es": "Saludos y presentaciones",
+      "zh": "问候与自我介绍",
+      "hi": "अभिवादन और परिचय",
+      "bn": "শুভেচ্ছা ও পরিচয়",
+      "pt": "Saudações e apresentações",
+      "ru": "Приветствия и знакомство",
+      "ja": "挨拶と自己紹介",
+      "fr": "Salutations et présentations",
+      "ur": "سلام اور تعارف"
+    }
+  },
+  {
+    "id": 2,
+    "titleEn": "Daily Life & Routines",
+    "titleAr": "الحياة اليومية والروتين",
+    "titles": {
+      "en": "Daily Life & Routines",
+      "ar": "الحياة اليومية والروتين",
+      "de": "Alltag & Routinen",
+      "es": "Vida diaria y rutinas",
+      "zh": "日常生活与习惯",
+      "hi": "दैनिक जीवन और दिनचर्या",
+      "bn": "দৈনন্দিন জীবন ও রুটিন",
+      "pt": "Vida diária e rotinas",
+      "ru": "Повседневная жизнь и рутина",
+      "ja": "日常生活とルーティン",
+      "fr": "Vie quotidienne et routines",
+      "ur": "روزمرہ زندگی اور معمولات"
+    }
+  },
+  {
+    "id": 3,
+    "titleEn": "Family & Friends",
+    "titleAr": "الأسرة والأصدقاء",
+    "titles": {
+      "en": "Family & Friends",
+      "ar": "الأسرة والأصدقاء",
+      "de": "Familie & Freunde",
+      "es": "Familia y amigos",
+      "zh": "家人与朋友",
+      "hi": "परिवार और दोस्त",
+      "bn": "পরিবার ও বন্ধুবান্ধব",
+      "pt": "Família e amigos",
+      "ru": "Семья и друзья",
+      "ja": "家族と友人",
+      "fr": "Famille et amis",
+      "ur": "خاندان اور دوست"
+    }
+  },
+  {
+    "id": 4,
+    "titleEn": "Food, Shopping & Money",
+    "titleAr": "الطعام والتسوق والمال",
+    "titles": {
+      "en": "Food, Shopping & Money",
+      "ar": "الطعام والتسوق والمال",
+      "de": "Essen, Einkaufen & Geld",
+      "es": "Comida, compras y dinero",
+      "zh": "饮食、购物与金钱",
+      "hi": "भोजन, खरीदारी और पैसा",
+      "bn": "খাবার, কেনাকাটা ও টাকা",
+      "pt": "Comida, compras e dinheiro",
+      "ru": "Еда, покупки и деньги",
+      "ja": "食事・買い物・お金",
+      "fr": "Nourriture, achats et argent",
+      "ur": "کھانا، خریداری اور پیسے"
+    }
+  },
+  {
+    "id": 5,
+    "titleEn": "Home, Work & Study",
+    "titleAr": "المنزل والعمل والدراسة",
+    "titles": {
+      "en": "Home, Work & Study",
+      "ar": "المنزل والعمل والدراسة",
+      "de": "Zuhause, Arbeit & Studium",
+      "es": "Hogar, trabajo y estudio",
+      "zh": "家庭、工作与学习",
+      "hi": "घर, काम और पढ़ाई",
+      "bn": "বাড়ি, কাজ ও পড়াশোনা",
+      "pt": "Casa, trabalho e estudo",
+      "ru": "Дом, работа и учёба",
+      "ja": "家・仕事・勉強",
+      "fr": "Maison, travail et études",
+      "ur": "گھر، کام اور پڑھائی"
+    }
+  },
+  {
+    "id": 6,
+    "titleEn": "Travel & Transportation",
+    "titleAr": "السفر والمواصلات",
+    "titles": {
+      "en": "Travel & Transportation",
+      "ar": "السفر والمواصلات",
+      "de": "Reisen & Verkehrsmittel",
+      "es": "Viajes y transporte",
+      "zh": "旅行与交通",
+      "hi": "यात्रा और परिवहन",
+      "bn": "ভ্রমণ ও পরিবহন",
+      "pt": "Viagens e transporte",
+      "ru": "Путешествия и транспорт",
+      "ja": "旅行と交通",
+      "fr": "Voyages et transports",
+      "ur": "سفر اور آمد و رفت"
+    }
+  },
+  {
+    "id": 7,
+    "titleEn": "Feelings & Social Situations",
+    "titleAr": "المشاعر والمواقف الاجتماعية",
+    "titles": {
+      "en": "Feelings & Social Situations",
+      "ar": "المشاعر والمواقف الاجتماعية",
+      "de": "Gefühle & soziale Situationen",
+      "es": "Sentimientos y situaciones sociales",
+      "zh": "情感与社交场合",
+      "hi": "भावनाएं और सामाजिक स्थितियां",
+      "bn": "অনুভূতি ও সামাজিক পরিস্থিতি",
+      "pt": "Sentimentos e situações sociais",
+      "ru": "Чувства и общение",
+      "ja": "感情と人間関係",
+      "fr": "Sentiments et situations sociales",
+      "ur": "جذبات اور سماجی حالات"
+    }
+  },
+  {
+    "id": 8,
+    "titleEn": "Phone, Internet & Technology",
+    "titleAr": "الهاتف والإنترنت والتكنولوجيا",
+    "titles": {
+      "en": "Phone, Internet & Technology",
+      "ar": "الهاتف والإنترنت والتكنولوجيا",
+      "de": "Telefon, Internet & Technik",
+      "es": "Teléfono, internet y tecnología",
+      "zh": "电话、网络与科技",
+      "hi": "फ़ोन, इंटरनेट और तकनीक",
+      "bn": "ফোন, ইন্টারনেট ও প্রযুক্তি",
+      "pt": "Telefone, internet e tecnologia",
+      "ru": "Телефон, интернет и технологии",
+      "ja": "電話・ネット・テクノロジー",
+      "fr": "Téléphone, internet et technologie",
+      "ur": "فون، انٹرنیٹ اور ٹیکنالوجی"
+    }
+  },
+  {
+    "id": 9,
+    "titleEn": "Problems, Services & Everyday Situations",
+    "titleAr": "المشكلات والخدمات والمواقف اليومية",
+    "titles": {
+      "en": "Problems, Services & Everyday Situations",
+      "ar": "المشكلات والخدمات والمواقف اليومية",
+      "de": "Probleme, Dienste & Alltagssituationen",
+      "es": "Problemas, servicios y situaciones cotidianas",
+      "zh": "问题处理、服务与日常情境",
+      "hi": "समस्याएं, सेवाएं और रोज़मर्रा के हालात",
+      "bn": "সমস্যা, সেবা ও দৈনন্দিন পরিস্থিতি",
+      "pt": "Problemas, serviços e situações diárias",
+      "ru": "Проблемы, услуги и бытовые ситуации",
+      "ja": "トラブル対応・サービス・日常",
+      "fr": "Problèmes, services et situations courantes",
+      "ur": "مسائل، خدمات اور روزمرہ حالات"
+    }
+  },
+  {
+    "id": 10,
+    "titleEn": "Natural Conversations & Opinions",
+    "titleAr": "المحادثات الطبيعية والآراء",
+    "titles": {
+      "en": "Natural Conversations & Opinions",
+      "ar": "المحادثات الطبيعية والآراء",
+      "de": "Natürliche Gespräche & Meinungen",
+      "es": "Conversaciones naturales y opiniones",
+      "zh": "自然对话与观点表达",
+      "hi": "स्वाभाविक बातचीत और राय",
+      "bn": "স্বাভাবিক কথোপকথন ও মতামত",
+      "pt": "Conversas naturais e opiniões",
+      "ru": "Естественное общение и мнения",
+      "ja": "自然な会話と意見",
+      "fr": "Conversations naturelles et opinions",
+      "ur": "قدرتی گفتگو اور آراء"
+    }
+  }
+]

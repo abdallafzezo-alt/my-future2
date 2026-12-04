@@ -1,0 +1,3 @@
+-keep class com.mostaqbalak.app.data.** { *; }
+-keep class com.mostaqbalak.app.assistant.** { *; }
+-dontwarn org.json.**
