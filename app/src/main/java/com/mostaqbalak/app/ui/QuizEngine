@@ -1,10 +1,7 @@
 data class UiStrings(
-    // الحقول الموجودة عندك حالياً...
     val autoAdvance: String,
     val correctPrefix: String,
     val splashSubtitle: String,
-    
-    // ═══ أضف هذه الحقول الجديدة ═══
     val tabHome: String,
     val tabLesson: String,
     val tabCourse: String,
