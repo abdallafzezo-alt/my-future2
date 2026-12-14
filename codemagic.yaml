@@ -1,15 +1,44 @@
 
-
 workflows:
-  mostaqbalak-android:
-    name: Mostaqbalak Android
+  android-capacitor-apk:
+    name: Agricoop Sections Android APK
     max_build_duration: 30
     instance_type: mac_mini_m2
     environment:
-      java: 17
+      java: 21
     scripts:
-      - name: Build debug APK
+      - name: Install dependencies and build web bundle
         script: |
-          gradle assembleDebug
+          if [ -f package.json ] && command -v npm >/dev/null 2>&1; then
+            npm install --legacy-peer-deps || npm install --force
+            npm run build
+          fi
+      - name: Setup Capacitor Android project
+        script: |
+          if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
+            npx --yes --legacy-peer-deps @capacitor/cli init "سكاشن التعاون الزراعي" "com.agricoop.sections" --web-dir="dist"
+          fi
+          npm install --no-save --legacy-peer-deps @capacitor/cli @capacitor/android
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+      - name: Setup Gradle Wrapper
+        script: |
+          cd android
+          if [ ! -f gradlew ] || [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            if command -v gradle >/dev/null 2>&1; then
+              gradle wrapper --gradle-version 8.9
+            fi
+          fi
+          chmod +x gradlew || true
+      - name: Build Android APKs (Release & Debug)
+        script: |
+          cd android
+          if [ -f gradlew ]; then
+            ./gradlew assembleRelease assembleDebug --no-daemon
+          else
+            gradle assembleRelease assembleDebug --no-daemon
+          fi
     artifacts:
-      - app/build/outputs/**/*.apk
+      - android/app/build/outputs/apk/**/*.apk
